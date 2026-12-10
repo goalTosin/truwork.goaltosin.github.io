@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1117" />
+    <meta name="description" content="TruWork is an offline-first daily task and time tracking workspace." />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
     <title>TruWork</title>
     <style>
       /* ============ Chrono — dark theme ============ */
@@ -2730,5 +2735,69 @@
       }, true);
     })();
     </script>
-  </body>
+
+    <style>
+      #pwaInstallButton {
+        position: fixed; right: 18px; bottom: 18px; z-index: 900;
+        display: none; box-shadow: 0 8px 28px rgba(0,0,0,.4);
+      }
+      #pwaStatus {
+        position: fixed; left: 14px; bottom: 14px; z-index: 800;
+        padding: 5px 9px; border: 1px solid var(--line); border-radius: 999px;
+        background: rgba(22,27,34,.94); color: var(--muted);
+        font-size: 11px; pointer-events: none;
+      }
+      #pwaStatus.online { color: var(--good); }
+      #pwaStatus.offline { color: var(--warn); }
+      @media (display-mode: standalone) { #pwaInstallButton { display:none!important; } }
+    </style>
+    <button id="pwaInstallButton" class="primary" type="button">Install TruWork</button>
+    <div id="pwaStatus" role="status" aria-live="polite">Checking offline support…</div>
+    <script>
+      (function () {
+        const installButton = document.getElementById('pwaInstallButton');
+        const status = document.getElementById('pwaStatus');
+        let installPrompt = null;
+
+        function updateStatus() {
+          const offline = !navigator.onLine;
+          status.textContent = offline ? 'Offline · saved data stays on this device' : 'Online · offline-ready';
+          status.className = offline ? 'offline' : 'online';
+        }
+        window.addEventListener('online', updateStatus);
+        window.addEventListener('offline', updateStatus);
+        updateStatus();
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+          event.preventDefault();
+          installPrompt = event;
+          installButton.style.display = 'block';
+        });
+        installButton.addEventListener('click', async () => {
+          if (!installPrompt) return;
+          installPrompt.prompt();
+          await installPrompt.userChoice;
+          installPrompt = null;
+          installButton.style.display = 'none';
+        });
+        window.addEventListener('appinstalled', () => {
+          installButton.style.display = 'none';
+          status.textContent = navigator.onLine ? 'Installed · offline-ready' : 'Installed · offline';
+        });
+
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+              .then(() => { status.textContent = navigator.onLine ? 'Online · offline-ready' : 'Offline · saved data stays on this device'; })
+              .catch((error) => {
+                console.error('Service worker registration failed:', error);
+                status.textContent = 'Offline setup unavailable';
+              });
+          });
+        } else {
+          status.textContent = 'This browser does not support offline installation';
+        }
+      })();
+    </script>
+\n  </body>
 </html>
