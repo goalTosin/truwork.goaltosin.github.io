@@ -1,0 +1,2734 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TruWork</title>
+    <style>
+      /* ============ Chrono — dark theme ============ */
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #0d1117;
+        --panel: #161b22;
+        --panel-2: #1b222c;
+        --line: #2a333f;
+        --line-soft: #21272f;
+        --txt: #e6edf3;
+        --muted: #8b98a5;
+        --dim: #54606e;
+        --accent: #4f9cf9;
+        --accent-2: #7c5cff;
+        --good: #3fb950;
+        --warn: #d29922;
+        --bad: #f85149;
+        --radius: 10px;
+      }
+
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--txt);
+        background: radial-gradient(1200px 700px at 15% -15%, #17222f 0%, var(--bg) 55%) fixed, var(--bg);
+        -webkit-font-smoothing: antialiased;
+        padding: 20px;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; }
+
+      /* ---------- Buttons ---------- */
+      button {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 13px;
+        border: 1px solid var(--line);
+        background: var(--panel-2);
+        color: var(--txt);
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, transform 0.12s;
+      }
+      button:hover:not(:disabled) { background: #232c38; border-color: #3a475a; transform: translateY(-1px); }
+      button:active:not(:disabled) { transform: translateY(0); background: #1a212a; }
+      button:disabled { opacity: 0.4; cursor: not-allowed; }
+      button.primary {
+        background: linear-gradient(135deg, var(--accent), #3d7fd6);
+        border-color: transparent;
+        color: #fff;
+      }
+      button.primary:hover:not(:disabled) {
+        filter: brightness(1.1);
+        background: linear-gradient(135deg, var(--accent), #3d7fd6);
+      }
+      button.danger {
+        background: rgba(248, 81, 73, 0.12);
+        border-color: rgba(248, 81, 73, 0.4);
+        color: #ff9a94;
+      }
+      button.danger:hover:not(:disabled) { background: rgba(248, 81, 73, 0.22); }
+      button.small { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+
+      /* ---------- Top bar ---------- */
+      .bar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+      .bar .spacer { flex: 1; }
+      .date {
+        font-weight: 600;
+        font-size: 13.5px;
+        padding: 8px 14px;
+        border-radius: var(--radius);
+        cursor: pointer;
+        min-width: 240px;
+        text-align: center;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        color: var(--txt);
+        transition: 0.15s;
+      }
+      .date:hover { background: #232c38; border-color: #3a475a; }
+
+      /* ---------- Tabs ---------- */
+      .tabs { display: flex; gap: 6px; margin-bottom: 18px; border-bottom: 1px solid var(--line); padding-bottom: 0; }
+      .tab {
+        padding: 9px 16px;
+        border: 1px solid transparent;
+        background: none;
+        border-radius: 8px 8px 0 0;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 13.5px;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+      }
+      .tab:hover { color: var(--txt); background: rgba(255, 255, 255, 0.04); transform: none; }
+      .tab.active { color: var(--txt); background: var(--panel); border-color: var(--line); border-bottom-color: transparent; }
+
+      /* ---------- Sheet ---------- */
+      table.sheet {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        table-layout: fixed;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+      }
+      table.sheet th {
+        background: #1b222c;
+        font-weight: 800;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        letter-spacing: 0.7px;
+        text-align: left;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+        border-right: 1px solid var(--line);
+        white-space: nowrap;
+        width: min-content;
+      }
+      table.sheet th.wide { width: auto; }
+      table.sheet th:last-child { border-right: none; }
+      table.sheet td {
+        padding: 7px 10px;
+        font-size: 13.5px;
+        border-bottom: 1px solid var(--line-soft);
+        border-right: 1px solid var(--line-soft);
+        vertical-align: middle;
+        overflow: hidden;
+        transition: background 0.12s;
+      }
+      table.sheet td:last-child { border-right: none; }
+      table.sheet tbody tr:last-child td { border-bottom: none; }
+      table.sheet tbody tr:hover td { background: rgba(255, 255, 255, 0.022); }
+
+      td[contenteditable] {
+        outline: none;
+        cursor: text;
+        min-height: 22px;
+        border-radius: 4px;
+        transition: background 0.12s, box-shadow 0.12s;
+      }
+      td[contenteditable]:hover { background: rgba(255, 255, 255, 0.03); }
+      td[contenteditable]:focus { background: #0f141b; box-shadow: inset 0 0 0 2px var(--accent); border-radius: 4px; }
+      td[contenteditable]:empty::before { content: attr(data-ph); color: var(--dim); font-style: italic; pointer-events: none; }
+
+      td.readonly { color: var(--muted); background: rgba(255, 255, 255, 0.018); font-variant-numeric: tabular-nums; }
+      td.num { text-align: right; font-variant-numeric: tabular-nums; }
+      td.center { text-align: center; }
+
+      td.handle {
+        cursor: grab;
+        user-select: none;
+        text-align: center;
+        color: #3a475a;
+        font-size: 16px;
+        padding: 0;
+        background: #12181f;
+        width: 8px;
+      }
+      td.handle:hover { color: var(--muted); background: #171d25; }
+      td.handle:active { cursor: grabbing; }
+      th:first-of-type { width: 3em; }
+
+      tr.running td { background: rgba(79, 156, 249, 0.09); }
+      tr.running td.readonly { background: rgba(79, 156, 249, 0.13); color: var(--txt); }
+      tr.running td.handle { background: rgba(79, 156, 249, 0.16); color: var(--accent); }
+      tr.done td { background: rgba(63, 185, 80, 0.055); }
+      tr.done td.desc-cell { text-decoration: line-through; text-decoration-color: rgba(139, 152, 165, 0.65); color: var(--muted); }
+      tr.done td.handle { background: rgba(63, 185, 80, 0.08); }
+      tr.dragging { opacity: 0.35; }
+      tr.drop-target td { box-shadow: inset 0 2px 0 0 var(--accent); }
+
+      input[type="checkbox"] {
+        appearance: none; -webkit-appearance: none;
+        width: 18px; height: 18px;
+        border: 1.5px solid var(--line);
+        border-radius: 5px;
+        background: #0f141b;
+        cursor: pointer;
+        display: inline-block;
+        vertical-align: middle;
+        position: relative;
+        margin: 0; padding: 0;
+        transition: 0.15s;
+      }
+      input[type="checkbox"]:hover { border-color: #3a475a; }
+      input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 156, 249, 0.18); }
+      input[type="checkbox"]:checked::after {
+        content: "";
+        position: absolute;
+        left: 5px; top: 1px;
+        width: 5px; height: 10px;
+        border: solid #fff;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+      /* Class-based fallback so programmatic selection is always visible,
+         independent of the native :checked pseudo-class. Used by the
+         multiselect checkboxes, whose click handler prevents the default
+         toggle and drives state from JS. */
+      input[type="checkbox"].selected {
+        background: var(--accent);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(79, 156, 249, 0.18);
+      }
+      input[type="checkbox"].selected::after {
+        content: "";
+        position: absolute;
+        left: 5px; top: 1px;
+        width: 5px; height: 10px;
+        border: solid #fff;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+
+      .row-actions { display: flex; gap: 3px; justify-content: center; align-items: center; }
+
+      .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+      .toolbar .spacer { flex: 1; }
+      .stats { display: flex; gap: 24px; margin: 14px 2px 0; font-size: 13px; color: var(--muted); }
+      .stats b { color: var(--txt); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+      .banner {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #1c2a3d, var(--panel));
+        color: var(--txt);
+        border: 1px solid rgba(79, 156, 249, 0.45);
+        padding: 11px 20px;
+        border-radius: 14px;
+        display: none;
+        align-items: center;
+        gap: 14px;
+        font-size: 13px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+        z-index: 100;
+      }
+      .banner.show { display: flex; }
+      .banner b { font-variant-numeric: tabular-nums; font-size: 16px; color: var(--accent); font-weight: 800; }
+
+      .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      @media (max-width: 720px) { .review-grid { grid-template-columns: 1fr; } }
+
+      .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 14px; }
+      .panel h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin: 0 0 14px; }
+
+      .field { margin-bottom: 12px; }
+      .field:last-child { margin-bottom: 0; }
+      .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.2px; }
+      .field .edit {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 9px 12px;
+        min-height: 38px;
+        background: #0f141b;
+        color: var(--txt);
+        outline: none;
+        font-size: 13.5px;
+        transition: 0.15s;
+      }
+      .field .edit:hover { border-color: #3a475a; }
+      .field .edit:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79, 156, 249, 0.18); background: #0d1218; }
+      .field .edit:empty::before { content: attr(data-ph); color: var(--dim); font-style: italic; }
+      .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+      .dpi-hero { text-align: center; padding: 10px 0 22px; }
+      .dpi-val { font-size: 42px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -1px; }
+      .dpi-grade { font-size: 14px; font-weight: 800; color: var(--muted); margin-top: 6px; letter-spacing: 1.5px; }
+      .dpi-grade.excellent { color: var(--good); }
+      .dpi-grade.good { color: #7ee787; }
+      .dpi-grade.ok { color: var(--warn); }
+      .dpi-grade.poor { color: #e3852b; }
+      .dpi-grade.bad { color: var(--bad); }
+      .dpi-tier { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 4px; letter-spacing: 1.2px; text-transform: uppercase; }
+
+      .metric { margin-bottom: 14px; }
+      .metric:last-child { margin-bottom: 0; }
+      .metric-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px; color: var(--txt); font-weight: 600; }
+      .metric-head .val { font-variant-numeric: tabular-nums; font-weight: 700; }
+      .metric-head .val .muted { font-weight: 400; color: var(--muted); }
+      .metric-bar { height: 7px; background: #0f141b; border-radius: 6px; overflow: hidden; }
+      .metric-bar > div { height: 100%; border-radius: 6px; transition: width 0.35s ease; }
+      .metric-detail { font-size: 11.5px; color: var(--muted); margin-top: 5px; white-space: pre-line; line-height: 1.5; }
+
+      .hist-chart { display: flex; gap: 5px; align-items: flex-end; height: 170px; margin-bottom: 32px; padding-top: 8px; }
+      .hist-chart .bar {
+        flex: 1;
+        border-radius: 4px 4px 0 0;
+        min-height: 2px;
+        position: relative;
+        cursor: pointer;
+        transition: opacity 0.12s, transform 0.12s;
+      }
+      .hist-chart .bar:hover { opacity: 0.8; transform: translateY(-2px); }
+      .hist-chart .bar::after {
+        content: attr(data-label);
+        position: absolute;
+        bottom: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 10px;
+        color: var(--muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .hist-chart .bar.no-data { background: #232c38 !important; }
+
+      .hist-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 15px;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin-bottom: 7px;
+        cursor: pointer;
+        font-size: 13.5px;
+        transition: 0.15s;
+      }
+      .hist-row:hover { background: #1f2732; border-color: #3a475a; transform: translateX(2px); }
+      .hist-row .date-col { flex: 1; min-width: 0; }
+      .hist-row .sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+      .hist-row .score { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 14px; }
+      .hist-row .tier { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; min-width: 92px; text-align: right; }
+
+      .empty {
+        padding: 44px 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13.5px;
+        font-style: italic;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        background: rgba(22, 27, 34, 0.5);
+      }
+
+      .settings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+
+      hr { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
+      .muted { color: var(--muted); }
+      .small { font-size: 12px; }
+
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #2a333f; border-radius: 6px; }
+      ::-webkit-scrollbar-thumb:hover { background: #3a475a; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="bar">
+        <button data-act="prev-day" title="Previous day">←</button>
+        <div class="date" id="dateLabel" data-act="today"></div>
+        <button data-act="next-day" title="Next day">→</button>
+        <div class="spacer"></div>
+        <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+        <button id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
+        <button data-act="backup">Backup</button>
+        <button data-act="restore">Restore</button>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden />
+      </div>
+
+      <div class="tabs">
+        <button class="tab" data-tab="tasks">Tasks</button>
+        <button class="tab" data-tab="review">Review</button>
+        <button class="tab" data-tab="history">History</button>
+        <button class="tab" data-tab="settings">Settings</button>
+      </div>
+
+      <div id="view"></div>
+    </div>
+
+    <div class="banner" id="banner">
+      <span class="banner-desc"></span>
+      <b class="banner-time"></b>
+    </div>
+
+    <script>
+      /* =====================================================================
+         TruWork · single-file task tracker + performance scorer
+         Scoring aligned with:
+           "EraFolks Performance Management Scoreboard Program"
+         Factors: TIC (27), WD (22.5), LD (18), RA (22.5), Progress (10)
+         Day 1 uses 30/25/20/25 over TIC/WD/LD/RA (no Progress factor).
+         ===================================================================== */
+
+      const STORE_KEY = "chrono_v3";
+      const PREV_KEYS = ["chrono_tracker_v2", "chrono_tracker_v1"];
+
+      const DEFAULT_SETTINGS = {
+        owner: "Me",
+        weights: {
+          tic: 27,
+          wd: 22.5,
+          ld: 18,
+          ra: 22.5,
+          progress: 10,
+        },
+        targets: {
+          sleepHours: 9,
+          waterLiters: 2,
+          exerciseMin: 30,
+          breakMinutes: 30,
+          mealWindowMin: 90,
+          meals: { breakfast: "07:30", lunch: "13:00", dinner: "19:30" },
+        },
+      };
+
+      const METRICS = {
+        tic:      { label: "To-Do Item Coverage",  desc: "Scheduled time completed" },
+        wd:       { label: "Work Discipline",      desc: "Duration (480m) + punctuality" },
+        ld:       { label: "Life Discipline",      desc: "Sleep, exercise, hydration, break quality, feeding" },
+        ra:       { label: "Report Accuracy",      desc: "Estimation accuracy + completion honesty" },
+        progress: { label: "Progress",             desc: "Improvement vs. yesterday's DPI" },
+      };
+      const METRIC_ORDER = ["tic", "wd", "ld", "ra", "progress"];
+      const MEAL_KEYS = ["breakfast", "lunch", "dinner"];
+      const BREAK_LABELS = ["Restorative", "Neutral", "Worked-through"];
+
+      /* ---------------- utilities ---------------- */
+      const pad2 = (n) => String(n).padStart(2, "0");
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+      const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+
+      function esc(s) {
+        return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+      function todayKey(d = new Date()) {
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+      function shiftDate(key, delta) {
+        const [y, m, d] = key.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + delta);
+        return todayKey(dt);
+      }
+      function fmtDateLong(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      }
+      function fmtDateShort(key) {
+        const [y, m, d] = key.split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      }
+      function nowTimeStr() {
+        const d = new Date();
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      function parseTimeStr(s) {
+        if (s == null) return null;
+        s = String(s).trim().toLowerCase();
+        if (!s) return null;
+        let ap = null;
+        if (s.endsWith("am")) { ap = "am"; s = s.slice(0, -2).trim(); }
+        else if (s.endsWith("pm")) { ap = "pm"; s = s.slice(0, -2).trim(); }
+        if (!s) return null;
+        let h, m = 0;
+        if (s.includes(":")) {
+          const p = s.split(":");
+          h = parseInt(p[0], 10);
+          m = parseInt(p[1], 10) || 0;
+        } else if (s.includes(".")) {
+          const p = s.split(".");
+          h = parseInt(p[0], 10);
+          m = Math.round(parseFloat("0." + p[1]) * 60);
+        } else {
+          h = parseInt(s, 10);
+        }
+        if (isNaN(h)) return null;
+        if (ap === "pm" && h < 12) h += 12;
+        if (ap === "am" && h === 12) h = 0;
+        h = ((h % 24) + 24) % 24;
+        m = ((m % 60) + 60) % 60;
+        return h * 60 + m;
+      }
+      function fmtTimeMin(mins) {
+        mins = Math.round(mins);
+        mins = ((mins % 1440) + 1440) % 1440;
+        return pad2(Math.floor(mins / 60)) + ":" + pad2(mins % 60);
+      }
+
+      function parseSpentSec(s) {
+        if (s == null) return 0;
+        s = String(s).trim().toLowerCase();
+        if (!s) return 0;
+        let total = 0, found = false, m;
+        const re = /(\d+(?:\.\d+)?)\s*(h|m|s)/g;
+        while ((m = re.exec(s)) !== null) {
+          found = true;
+          const v = parseFloat(m[1]);
+          if (m[2] === "h") total += v * 3600;
+          else if (m[2] === "m") total += v * 60;
+          else total += v;
+        }
+        if (found) return Math.round(total);
+        if (s.includes(":")) {
+          const p = s.split(":").map((x) => parseFloat(x) || 0);
+          if (p.length === 2) return Math.round(p[0] * 60 + p[1]);
+          if (p.length === 3) return Math.round(p[0] * 3600 + p[1] * 60 + p[2]);
+        }
+        const n = parseFloat(s);
+        return isNaN(n) ? 0 : Math.round(n * 60);
+      }
+      function fmtSpent(sec) {
+        sec = Math.max(0, Math.round(sec || 0));
+        if (sec < 60) return sec + "s";
+        const h = Math.floor(sec / 3600);
+        const m = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        if (h) return s ? `${h}h ${m}m ${s}s` : m ? `${h}h ${m}m` : `${h}h`;
+        return s ? `${m}m ${s}s` : `${m}m`;
+      }
+      function ringColor(v) {
+        if (v == null) return "#c8c8cc";
+        if (v >= 85) return "#1e8e3e";
+        if (v >= 70) return "#34a853";
+        if (v >= 55) return "#f9ab00";
+        if (v >= 40) return "#e8710a";
+        return "#d93025";
+      }
+
+      /* Letter grade and stewardship tier both aligned with the doc's
+         95 / 85 / 70 / 55 stewardship cut-offs. */
+      function grade(p) {
+        if (p == null) return { letter: "—", cls: "" };
+        if (p >= 95) return { letter: "A+", cls: "excellent" };
+        if (p >= 90) return { letter: "A",  cls: "excellent" };
+        if (p >= 85) return { letter: "B+", cls: "good" };
+        if (p >= 80) return { letter: "B",  cls: "good" };
+        if (p >= 70) return { letter: "C",  cls: "ok" };
+        if (p >= 60) return { letter: "D",  cls: "poor" };
+        if (p >= 55) return { letter: "E",  cls: "poor" };
+        return { letter: "F", cls: "bad" };
+      }
+      function tierFor(p) {
+        if (p == null) return { name: "—", cls: "" };
+        if (p >= 95) return { name: "Trusted", cls: "excellent" };
+        if (p >= 85) return { name: "Standard", cls: "good" };
+        if (p >= 70) return { name: "Caution", cls: "ok" };
+        if (p >= 55) return { name: "Restricted", cls: "poor" };
+        return { name: "Intervention", cls: "bad" };
+      }
+
+      /* ---------------- state ---------------- */
+      function mergeSettings(s) {
+        const d = clone(DEFAULT_SETTINGS);
+        if (!s) return d;
+        d.owner = s.owner || d.owner;
+        d.weights = Object.assign({}, d.weights, s.weights || {});
+        d.targets = Object.assign({}, d.targets, s.targets || {});
+        d.targets.meals = Object.assign({}, DEFAULT_SETTINGS.targets.meals, (s.targets && s.targets.meals) || {});
+        return d;
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(STORE_KEY);
+          if (!raw) for (const k of PREV_KEYS) { raw = localStorage.getItem(k); if (raw) break; }
+        } catch (e) { raw = null; }
+
+        let parsed = null;
+        if (raw) { try { parsed = JSON.parse(raw); } catch (e) { parsed = null; } }
+
+        const s = {
+          days: (parsed && parsed.days) || {},
+          settings: mergeSettings(parsed && parsed.settings),
+          currentDate: todayKey(),
+          tab: (parsed && parsed.tab) || "tasks",
+        };
+        normalise(s);
+        return s;
+      }
+
+      function normalise(s) {
+        Object.keys(s.days).forEach((k) => {
+          const d = (s.days[k] = s.days[k] || {});
+          d.tasks = Array.isArray(d.tasks) ? d.tasks : [];
+          d.review = d.review || {};
+          d.review.meals = d.review.meals || {};
+          if (!d.startTime) d.startTime = "08:00";
+
+          d.tasks = d.tasks.map((t) => ({
+            id: t.id || uid(),
+            desc: t.desc ?? t.title ?? "",
+            dur: Number(t.dur ?? t.plannedDuration ?? 0) || 0,
+            timeStarted: t.timeStarted
+              ? fmtTimeMin(parseTimeStr(t.timeStarted) ?? 0)
+              : t.actualStart
+                ? fmtTimeMin(parseTimeStr(t.actualStart) ?? 0)
+                : "",
+            elapsedSec: Number(t.elapsedSec ?? (Number(t.timeSpent) || 0) * 60) || 0,
+            runningSince: t.runningSince ?? null,
+            carryover: !!t.carryover,
+            done: !!(t.done ?? t.status === "done"),
+          }));
+        });
+      }
+
+      let saveTimer = null;
+      function save() {
+        clearTimeout(saveTimer);
+        _metricsCache = {};
+        saveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(
+              STORE_KEY,
+              JSON.stringify({
+                version: 3,
+                days: state.days,
+                settings: state.settings,
+                currentDate: state.currentDate,
+                tab: state.tab,
+              }),
+            );
+          } catch (e) {}
+        }, 120);
+      }
+
+      function getDay(key, create = true) {
+        if (!state.days[key]) {
+          if (!create) return null;
+          state.days[key] = { startTime: "08:00", tasks: [], review: {} };
+        }
+        const d = state.days[key];
+        d.tasks = d.tasks || [];
+        d.review = d.review || {};
+        d.review.meals = d.review.meals || {};
+        if (!d.startTime) d.startTime = "08:00";
+        return d;
+      }
+
+      function dayHasData(key) {
+        const d = state.days[key];
+        if (!d) return false;
+        if ((d.tasks || []).length) return true;
+        const r = d.review || {};
+        return (
+          r.sleepHours != null ||
+          r.waterLiters != null ||
+          r.exerciseMin != null ||
+          r.breakMin != null ||
+          r.offscreenBreakMin != null ||
+          !!r.breakLabel ||
+          !!r.accountedBreaks ||
+          Object.values(r.meals || {}).some(Boolean)
+        );
+      }
+
+      /* --------------- schedule & timing ---------------- */
+      function computeStarts(d) {
+        let cur = parseTimeStr(d && d.startTime);
+        if (cur == null) cur = 480;
+        const out = [];
+        ((d && d.tasks) || []).forEach((t) => {
+          out.push(cur);
+          cur += Number(t.dur) || 0;
+        });
+        return out;
+      }
+      function liveSec(t) {
+        return (Number(t.elapsedSec) || 0) + (t.runningSince ? (Date.now() - t.runningSince) / 1000 : 0);
+      }
+      function findRunning() {
+        for (const k in state.days) {
+          for (const t of state.days[k].tasks || []) {
+            if (t.runningSince) return { key: k, task: t };
+          }
+        }
+        return null;
+      }
+
+      /* =====================================================================
+         DPI — aligned with the canonical program document
+         ===================================================================== */
+
+      let _metricsCache = {};
+
+      function computeMetrics(key) {
+        if (key in _metricsCache) return _metricsCache[key];
+
+        const d = state.days[key] || { tasks: [], review: {}, startTime: "08:00" };
+        const tasks = d.tasks || [];
+        const r = d.review || {};
+        const S = state.settings;
+        const starts = computeStarts(d);
+        const res = {};
+
+        /* ---------- Factor 1: TIC (To-Do Item Coverage) ----------
+           Σ done durations / Σ scheduled durations × 100
+           Uses durations, not task counts. */
+        const totalScheduledMin = tasks.reduce((s, t) => s + (Number(t.dur) || 0), 0);
+        const doneScheduledMin  = tasks.filter((t) => t.done).reduce((s, t) => s + (Number(t.dur) || 0), 0);
+        res.tic = totalScheduledMin
+          ? {
+              value: (doneScheduledMin / totalScheduledMin) * 100,
+              detail: `${doneScheduledMin} of ${totalScheduledMin} scheduled minutes completed`,
+            }
+          : { value: null, detail: "No tasks scheduled" };
+
+        /* ---------- Factor 2: WD (Work Discipline) ----------
+           WD = 0.8 × DurationScore + 0.2 × PunctualityScore
+           DurationScore = MIN(100, Σ actual / 480 × 100)
+           PunctualityScore = MIN(100, average of per-transition scores)
+             Transition 0 (clock-in): expected 08:00, actual = first task's start
+             Transition i (i>0): expected = MAX(scheduled_i, prev actual end)
+             delay > 0 → MAX(0, 100 − delay×2)
+             else        → 100 + MIN(10, early×1)
+             Overruns do NOT count as lateness (single-penalty principle).
+        */
+        const totalActualMin = tasks.reduce((s, t) => s + (t.timeStarted ? liveSec(t) / 60 : 0), 0);
+        const durationScore = Math.min(100, (totalActualMin / 480) * 100);
+
+        const trans = [];
+        tasks.forEach((t, i) => {
+          if (!t.timeStarted) return;
+          const actualStart = parseTimeStr(t.timeStarted);
+          if (actualStart == null) return;
+
+          let expectedStart;
+          if (i === 0) {
+            expectedStart = 480; // 08:00 clock-in baseline
+          } else {
+            const prev = tasks[i - 1];
+            const prevStartMin = prev.timeStarted ? parseTimeStr(prev.timeStarted) : null;
+            const prevEnd = prevStartMin != null ? prevStartMin + liveSec(prev) / 60 : null;
+            expectedStart = prevEnd != null ? Math.max(starts[i], prevEnd) : starts[i];
+          }
+
+          const delay = Math.max(0, actualStart - expectedStart);
+          const early = Math.max(0, expectedStart - actualStart);
+          const ts = delay > 0 ? Math.max(0, 100 - delay * 2) : 100 + Math.min(10, early * 1);
+
+          const label = i === 0 ? "Clock-in" : (t.desc || "Task");
+          const tag = delay > 0 ? `${Math.round(delay)}m late` : early > 0 ? `${Math.round(early)}m early` : "on time";
+          trans.push({
+            score: ts,
+            text: `• ${label}: started ${fmtTimeMin(actualStart)} vs expected ${fmtTimeMin(expectedStart)} (${tag})`,
+          });
+        });
+
+        const punctualityScore = trans.length ? Math.min(100, avg(trans.map((x) => x.score))) : null;
+        const wdValue = punctualityScore != null
+          ? 0.8 * durationScore + 0.2 * punctualityScore
+          : durationScore;
+        res.wd = {
+          value: wdValue,
+          detail:
+            `Duration ${durationScore.toFixed(1)}% (${Math.round(totalActualMin)}m / 480m) · ` +
+            `Punctuality ${punctualityScore != null ? punctualityScore.toFixed(1) + "%" : "n/a (no started tasks)"}` +
+            (trans.length ? `\n${trans.map((x) => x.text).join("\n")}` : ""),
+        };
+
+        /* ---------- Factor 3: LD (Life Discipline) ----------
+           LD = 0.25 Sleep + 0.20 Exercise + 0.20 Hydration + 0.20 BreakQuality + 0.15 Feeding
+           Each sub-score: 100 at target, degrades below. Excluded if unlogged
+           (except Feeding: past-due meals with no log score 0). */
+        const sleepTarget = Number(S.targets.sleepHours) || 9;
+        const exTarget    = Number(S.targets.exerciseMin) || 30;
+        const waterTarget = Number(S.targets.waterLiters) || 2;
+        const schedBreak  = Number(S.targets.breakMinutes) || 30;
+        const mealWindow  = Math.max(1, Number(S.targets.mealWindowMin) || 90);
+
+        let sleepScore = null, sleepText = "Sleep: not logged";
+        const h = r.sleepHours;
+        if (h != null && h !== "") {
+          const dev = Math.abs(Number(h) - sleepTarget);
+          sleepScore = dev <= 0.5 ? 100 : Math.max(0, 100 - dev * 15);
+          sleepText = `Sleep: ${h}h vs ${sleepTarget}h target → ${sleepScore.toFixed(0)}%`;
+        }
+
+        let exScore = null, exText = "Exercise: not logged";
+        if (r.exerciseMin != null && r.exerciseMin !== "") {
+          exScore = Math.min(100, (Number(r.exerciseMin) / exTarget) * 100);
+          exText = `Exercise: ${r.exerciseMin}m vs ${exTarget}m target → ${exScore.toFixed(0)}%`;
+        }
+
+        let hydScore = null, hydText = "Hydration: not logged";
+        if (r.waterLiters != null && r.waterLiters !== "") {
+          hydScore = Math.min(100, (Number(r.waterLiters) / waterTarget) * 100);
+          hydText = `Hydration: ${r.waterLiters}L vs ${waterTarget}L target → ${hydScore.toFixed(0)}%`;
+        }
+
+        let breakScore = null, breakText = "Break quality: not logged";
+        if (r.breakLabel && BREAK_LABELS.includes(r.breakLabel)) {
+          const map = { Restorative: 100, Neutral: 60, "Worked-through": 20 };
+          breakScore = map[r.breakLabel];
+          breakText = `Break: ${r.breakLabel} → ${breakScore}%`;
+        } else if (r.offscreenBreakMin != null && r.offscreenBreakMin !== "") {
+          breakScore = Math.min(100, (Number(r.offscreenBreakMin) / schedBreak) * 100);
+          breakText = `Break: ${r.offscreenBreakMin}m offscreen of ${schedBreak}m → ${breakScore.toFixed(0)}%`;
+        }
+
+        /* Feeding: how close each logged meal time is to its target time.
+           Meals not yet due today are skipped (not scored). Past-due meals
+           with no log score 0. Deviation is linear within ±mealWindowMin. */
+        let feedingScore = null, feedingText = "Feeding: not logged";
+        const isToday = key === todayKey();
+        const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+        const feedParts = [];
+        MEAL_KEYS.forEach((mk) => {
+          const targetT = (S.targets.meals || {})[mk];
+          if (!targetT) return;
+          const tMin = parseTimeStr(targetT);
+          if (tMin == null) return;
+          const aT = (r.meals || {})[mk];
+          if (isToday && !aT && tMin > nowMin) return; // not due yet
+          if (!aT) {
+            feedParts.push({ score: 0, text: `${mk} not logged (target ${targetT}) → 0%` });
+            return;
+          }
+          const aMin = parseTimeStr(aT);
+          if (aMin == null) return;
+          const diff = Math.abs(aMin - tMin);
+          const score = Math.max(0, 100 * (1 - diff / mealWindow));
+          feedParts.push({
+            score,
+            text: `${mk}: ${aT} vs ${targetT} (±${Math.round(diff)}m) → ${score.toFixed(0)}%`,
+          });
+        });
+        if (feedParts.length) {
+          feedingScore = avg(feedParts.map((x) => x.score));
+          feedingText = `Feeding: ${feedingScore.toFixed(0)}% — ${feedParts.map((x) => x.text).join(" · ")}`;
+        }
+
+        const ldParts = [
+          { v: sleepScore,   w: 0.25, text: sleepText   },
+          { v: exScore,      w: 0.20, text: exText      },
+          { v: hydScore,     w: 0.20, text: hydText     },
+          { v: breakScore,   w: 0.20, text: breakText   },
+          { v: feedingScore, w: 0.15, text: feedingText },
+        ].filter((x) => x.v != null);
+
+        let ldValue = null;
+        if (ldParts.length) {
+          const wsum = ldParts.reduce((s, x) => s + x.w, 0);
+          ldValue = ldParts.reduce((s, x) => s + x.v * x.w, 0) / wsum;
+        }
+        res.ld = {
+          value: ldValue,
+          detail: ldParts.length ? ldParts.map((x) => "• " + x.text).join("\n") : "No life-discipline fields logged",
+        };
+
+        /* ---------- Factor 4: RA (Report Accuracy) ----------
+           RA = (EstimationAccuracy + CompletionHonesty) / 2
+           EstimationAccuracy: duration-weighted average of per-task scores.
+           CompletionHonesty: 100 − 20 × false-done count (retroactive). */
+        const estParts = [];
+        tasks.forEach((t) => {
+          const allot = Number(t.dur) || 0;
+          if (allot <= 0) return;
+          const actualMin = t.timeStarted ? liveSec(t) / 60 : 0;
+          if (actualMin <= 0) return;
+          const offPct = Math.abs(actualMin - allot) / allot * 100;
+          const score = Math.max(0, 100 - offPct);
+          estParts.push({
+            score,
+            w: allot,
+            text: `• ${t.desc || "Task"}: ${Math.round(actualMin)}m vs ${allot}m (${offPct.toFixed(0)}% off) → ${score.toFixed(0)}%`,
+          });
+        });
+        const estScore = estParts.length
+          ? estParts.reduce((s, x) => s + x.score * x.w, 0) / estParts.reduce((s, x) => s + x.w, 0)
+          : null;
+
+        const nextKey = shiftDate(key, 1);
+        const nextDay = state.days[nextKey];
+        let falseDoneCount = 0;
+        const falseTexts = [];
+        if (nextDay) {
+          const nextOpen = new Set(
+            (nextDay.tasks || [])
+              .filter((t) => t.carryover || !t.done)
+              .map((t) => (t.desc || "").trim().toLowerCase())
+              .filter(Boolean),
+          );
+          tasks.filter((t) => t.done).forEach((t) => {
+            const dsc = (t.desc || "").trim().toLowerCase();
+            if (dsc && nextOpen.has(dsc)) {
+              falseDoneCount++;
+              falseTexts.push(`• "${t.desc}" marked Done but reappeared next day`);
+            }
+          });
+        }
+        const honestyScore = nextDay ? Math.max(0, 100 - 20 * falseDoneCount) : 100;
+
+        const raValue = estScore != null ? (estScore + honestyScore) / 2 : null;
+        res.ra = {
+          value: raValue,
+          detail:
+            (estParts.length
+              ? `Estimation: ${estScore.toFixed(1)}%\n${estParts.map((x) => x.text).join("\n")}`
+              : "Estimation: no completed tasks with a planned duration") +
+            `\nHonesty: ${honestyScore}%${nextDay ? "" : " (provisional — no next day logged yet)"}` +
+            (falseTexts.length ? `\n${falseTexts.join("\n")}` : ""),
+        };
+
+        /* ---------- Step 1: Raw DPI over the four factors ---------- */
+        const four = [
+          { v: res.tic.value, w: 27   },
+          { v: res.wd.value,  w: 22.5 },
+          { v: res.ld.value,  w: 18   },
+          { v: res.ra.value,  w: 22.5 },
+        ];
+        let rawNum = 0, rawDen = 0;
+        four.forEach((f) => { if (f.v != null) { rawNum += f.v * f.w; rawDen += f.w; } });
+        const rawDpi = rawDen > 0 ? rawNum / rawDen : null;
+
+        /* ---------- Step 2: Progress + Final DPI ---------- */
+        const priorKey = shiftDate(key, -1);
+        const hasPrior = dayHasData(priorKey);
+
+        if (!hasPrior || rawDpi == null) {
+          // Day 1: 30/25/20/25 over the four factors, no Progress.
+          const day1 = [
+            { v: res.tic.value, w: 30 },
+            { v: res.wd.value,  w: 25 },
+            { v: res.ld.value,  w: 20 },
+            { v: res.ra.value,  w: 25 },
+          ];
+          let n = 0, dd = 0;
+          day1.forEach((f) => { if (f.v != null) { n += f.v * f.w; dd += f.w; } });
+          res.progress = { value: null, detail: "First scored day — Progress factor not applied" };
+          res.dpi = dd > 0 ? n / dd : null;
+          res._rawDpi = res.dpi;
+          res._progressApplied = false;
+        } else {
+          const priorMetrics = computeMetrics(priorKey);
+          const priorDpi = priorMetrics.dpi;
+          let progressScore = 50;
+          if (priorDpi != null) {
+            const change = rawDpi - priorDpi;
+            progressScore = Math.min(100, Math.max(0, 50 + change * 0.39));
+          }
+          res.progress = {
+            value: progressScore,
+            detail:
+              `Yesterday: ${priorDpi != null ? priorDpi.toFixed(2) + "%" : "—"} · ` +
+              `Change: ${priorDpi != null ? (rawDpi - priorDpi >= 0 ? "+" : "") + (rawDpi - priorDpi).toFixed(2) : "—"} → ${progressScore.toFixed(1)}`,
+          };
+          res.dpi = rawDpi + 0.10 * progressScore;
+          res._rawDpi = rawDpi;
+          res._progressApplied = true;
+        }
+
+        _metricsCache[key] = res;
+        return res;
+      }
+
+      /* =====================================================================
+         RENDER
+         ===================================================================== */
+      function render() {
+        _metricsCache = {};
+        document.getElementById("dateLabel").textContent =
+          (state.currentDate === todayKey() ? "Today · " : "") + fmtDateLong(state.currentDate);
+
+        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.tab));
+
+        const view = document.getElementById("view");
+        if (state.tab === "tasks") { view.innerHTML = renderTasksHTML(); wireTasksView(); }
+        else if (state.tab === "review") renderReview();
+        else if (state.tab === "history") renderHistory();
+        else renderSettings();
+      }
+
+      function renderTasksHTML() {
+        const key = state.currentDate;
+        const d = getDay(key);
+        const validIds = new Set(d.tasks.map((t) => t.id));
+        selectedIds = selectedIds.filter((id) => validIds.has(id));
+        if (lastSelectedId && !validIds.has(lastSelectedId)) lastSelectedId = null;
+        const starts = computeStarts(d);
+
+        const rows = d.tasks.map((t, i) => rowHTML(t, i, starts[i])).join("");
+
+        const plannedMin = d.tasks.reduce((s, t) => s + (Number(t.dur) || 0), 0);
+        const trackedSec = d.tasks.reduce((s, t) => s + liveSec(t), 0);
+        const doneCount = d.tasks.filter((t) => t.done).length;
+
+        let i = 0;
+        const weights = [0.5, 0.5, 1, 5.7, 1.1, 1.1, 1, 1, 0.6, 0.6, 1.5];
+        const sum = weights.reduce((a, b) => a + b);
+        const widths = weights.map((v) => (v / sum) * 100 + "%");
+        const w = () => { i++; return `style="width: ${widths[i - 1]}"`; };
+
+        return `
+    <div class="toolbar">
+      <button class="primary" data-act="add-row">+ Add row</button>
+      <button data-act="copy-yesterday">Copy yesterday</button>
+      <button data-act="export-day">⬇ Export day JSON</button>
+      <button data-act="import-day">⬆ Import day JSON</button>
+      <button class="danger" data-act="delete-selected" id="deleteSelectedBtn"${selectedIds.length === 0 ? " disabled" : ""}>✕ Delete selected (<span id="selCount">${selectedIds.length}</span>)</button>
+      <div class="spacer"></div>
+      <span class="muted small">First row's Start is editable · rest are cumulative</span>
+    </div>
+
+    <table class="sheet">
+      <thead>
+        <tr>
+          <th ${w()}></th>
+          <th ${w()}>#</th>
+          <th ${w()}>Start</th>
+          <th class="wide" ${w()}>Task</th>
+          <th ${w()}>Dur <span class="muted small">(min)</span></th>
+          <th ${w()}>Started</th>
+          <th ${w()}>Spent</th>
+          <th ${w()}>Timer</th>
+          <th class="center" ${w()}>C/O</th>
+          <th class="center" ${w()}>Done</th>
+          <th ${w()}></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows || `<tr><td colspan="11"><div class="empty">No tasks yet — click <b>“+ Add row”</b> to plan your day.</div></td></tr>`}
+      </tbody>
+    </table>
+
+    <div class="stats">
+      <span>Planned: <b id="statPlanned">${fmtSpent(plannedMin * 60)}</b></span>
+      <span>Tracked: <b id="statTracked">${fmtSpent(trackedSec)}</b></span>
+      <span>Completed: <b id="statDone">${doneCount}/${d.tasks.length}</b></span>
+    </div>
+  `;
+      }
+
+      function rowHTML(t, i, startMin) {
+        const running = t.runningSince != null;
+        const isFirst = i === 0;
+        const cls = [running ? "running" : "", t.done ? "done" : ""].filter(Boolean).join(" ");
+
+        const startCell = isFirst
+          ? `<td contenteditable="true" data-field="startTime" data-id="${t.id}" data-ph="08:00" style="width:78px">${fmtTimeMin(startMin)}</td>`
+          : `<td class="readonly" style="width:78px">${fmtTimeMin(startMin)}</td>`;
+
+        const spentCell = running
+          ? `<td class="readonly spent-cell" data-id="${t.id}" style="width:94px;text-align:right">${fmtSpent(liveSec(t))}</td>`
+          : `<td class="spent-cell num" contenteditable="true" data-field="spent" data-id="${t.id}" data-ph="0" style="width:94px">${t.elapsedSec ? fmtSpent(t.elapsedSec) : ""}</td>`;
+
+        const timerBtn = t.done
+          ? `<button class="small" disabled>Done</button>`
+          : running
+            ? `<button class="small" data-act="timer" data-id="${t.id}">Pause</button>`
+            : t.elapsedSec
+              ? `<button class="small primary" data-act="timer" data-id="${t.id}">Resume</button>`
+              : `<button class="small primary" data-act="timer" data-id="${t.id}">Start</button>`;
+
+        return `
+    <tr data-id="${t.id}" class="${cls}">
+      <td class="handle" draggable="true" title="Drag to reorder">≡</td>
+      <td class="center muted small" style="width:28px">${i + 1}</td>
+      ${startCell}
+      <td class="desc-cell" contenteditable="true" data-field="desc" data-id="${t.id}" data-ph="Task description">${esc(t.desc)}</td>
+      <td class="num" contenteditable="true" data-field="dur" data-id="${t.id}" data-ph="0" style="width:60px">${t.dur || ""}</td>
+      <td class="readonly" style="width:74px">${t.timeStarted || "—"}</td>
+      ${spentCell}
+      <td class="center">${timerBtn}</td>
+      <td class="center">
+        <input type="checkbox" data-check="carryover" data-id="${t.id}" ${t.carryover ? "checked" : ""}>
+      </td>
+      <td class="center">
+        <input type="checkbox" data-check="done" data-id="${t.id}" ${t.done ? "checked" : ""}>
+      </td>
+      <td>
+        <div class="row-actions">
+          <input type="checkbox" data-check="select" data-id="${t.id}" title="Select (Ctrl/Shift+click for multi)"${selectedIds.includes(t.id) ? ' checked class="selected"' : ""}>
+          <button class="small" data-act="duplicate" data-id="${t.id}" title="Duplicate">⧉</button>
+          <button class="small danger" data-act="delete" data-id="${t.id}" title="Delete">✕</button>
+        </div>
+      </td>
+    </tr>
+  `;
+      }
+
+      function wireTasksView() {
+        const table = document.querySelector("table.sheet");
+        if (!table) return;
+        table.addEventListener("dragstart", onDragStart);
+        table.addEventListener("dragover", onDragOver);
+        table.addEventListener("dragleave", onDragLeave);
+        table.addEventListener("drop", onDrop);
+        table.addEventListener("dragend", onDragEnd);
+      }
+
+      /* ---------------- review ---------------- */
+      function renderReview() {
+        const key = state.currentDate;
+        const d = getDay(key);
+        const r = d.review;
+        const T = state.settings.targets;
+        const m = computeMetrics(key);
+        const g = grade(m.dpi);
+        const tier = tierFor(m.dpi);
+
+        document.getElementById("view").innerHTML = `
+    <div class="review-grid">
+      <div>
+        <div class="panel">
+          <h2>Daily Inputs</h2>
+
+          <div class="field">
+            <label>Sleep last night (hours) <span class="muted small">— target ${T.sleepHours}h</span></label>
+            <div class="edit" contenteditable="true" data-review="sleepHours" data-ph="e.g. 9">${r.sleepHours ?? ""}</div>
+          </div>
+
+          <div class="field">
+            <label>Water (litres) <span class="muted small">— target ${T.waterLiters} L</span></label>
+            <div class="edit" contenteditable="true" data-review="waterLiters" data-ph="e.g. 2">${r.waterLiters ?? ""}</div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Exercise (min) <span class="muted small">— target ${T.exerciseMin}</span></label>
+              <div class="edit" contenteditable="true" data-review="exerciseMin" data-ph="e.g. 30">${r.exerciseMin ?? ""}</div>
+            </div>
+            <div class="field">
+              <label>Break duration taken (min)</label>
+              <div class="edit" contenteditable="true" data-review="breakMin" data-ph="e.g. 30">${r.breakMin ?? ""}</div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Break quality label <span class="muted small">— ${BREAK_LABELS.join(" / ")}</span></label>
+              <div class="edit" contenteditable="true" data-review="breakLabel" data-ph="Restorative">${esc(r.breakLabel || "")}</div>
+            </div>
+            <div class="field">
+              <label>Offscreen break minutes <span class="muted small">— of ${T.breakMinutes}m scheduled</span></label>
+              <div class="edit" contenteditable="true" data-review="offscreenBreakMin" data-ph="e.g. 26">${r.offscreenBreakMin ?? ""}</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Accounted Breaks <span class="muted small">— legitimate personal breaks (max 2).</span></label>
+            <div class="edit" contenteditable="true" data-review="accountedBreaks" data-ph="e.g. 20 min from 16:34; 5 min from 7:56">${esc(r.accountedBreaks || "")}</div>
+          </div>
+
+          <hr>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Breakfast <span class="muted small">(target ${T.meals.breakfast})</span></label>
+              <div class="edit" contenteditable="true" data-review="meal.breakfast" data-ph="08:00">${(r.meals && r.meals.breakfast) || ""}</div>
+            </div>
+            <div class="field">
+              <label>Lunch <span class="muted small">(target ${T.meals.lunch})</span></label>
+              <div class="edit" contenteditable="true" data-review="meal.lunch" data-ph="13:00">${(r.meals && r.meals.lunch) || ""}</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Dinner <span class="muted small">(target ${T.meals.dinner})</span></label>
+            <div class="edit" contenteditable="true" data-review="meal.dinner" data-ph="19:30">${(r.meals && r.meals.dinner) || ""}</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h2>Daily Performance Index</h2>
+          <div class="dpi-hero">
+            <div class="dpi-val" style="color:${ringColor(m.dpi)}">
+              ${m.dpi == null ? "—" : m.dpi.toFixed(1) + "%"}
+            </div>
+            <div class="dpi-grade ${g.cls}">${g.letter}</div>
+            <div class="dpi-tier ${tier.cls}">${tier.name}</div>
+          </div>
+          ${METRIC_ORDER.map((k) => {
+            const met = m[k];
+            const v = met.value;
+            const w = Number(state.settings.weights[k]) || 0;
+            return `
+              <div class="metric">
+                <div class="metric-head">
+                  <span>${METRICS[k].label}</span>
+                  <span class="val">${v == null ? "—" : v.toFixed(0) + "%"} <span class="muted">· w${w}</span></span>
+                </div>
+                <div class="metric-bar">
+                  <div style="width:${v == null ? 0 : clamp(v, 0, 100)}%;background:${ringColor(v)}"></div>
+                </div>
+                <div class="metric-detail">${esc(met.detail)}</div>
+              </div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+  `;
+      }
+
+      /* ---------------- history ---------------- */
+      function renderHistory() {
+        const today = todayKey();
+        const days = [];
+        for (let i = 13; i >= 0; i--) days.push(shiftDate(today, -i));
+
+        const chartHTML = `
+    <div class="hist-chart">
+      ${days.map((k) => {
+        const m = computeMetrics(k);
+        const p = m.dpi == null ? 0 : m.dpi;
+        const has = m.dpi != null;
+        return `<div class="bar ${has ? "" : "no-data"}"
+                     style="height:${has ? Math.max(3, Math.min(100, p)) : 2}%;background:${has ? ringColor(p) : "#e8e8ea"}"
+                     data-act="goto-date" data-date="${k}"
+                     data-label="${k.slice(8)}"
+                     title="${k} — ${has ? p.toFixed(1) + "%" : "no data"}"></div>`;
+      }).join("")}
+    </div>
+  `;
+
+        const keys = Object.keys(state.days)
+          .filter((k) => dayHasData(k))
+          .sort()
+          .reverse();
+
+        const rowsHTML = keys.length
+          ? keys.map((k) => {
+              const d = state.days[k];
+              const m = computeMetrics(k);
+              const g = grade(m.dpi);
+              const tier = tierFor(m.dpi);
+              const doneN = (d.tasks || []).filter((t) => t.done).length;
+              const totN = (d.tasks || []).length;
+              return `
+      <div class="hist-row" data-act="goto-date" data-date="${k}">
+        <div class="date-col">
+          <div>${esc(fmtDateShort(k))}${k === today ? ' <span class="muted small">· today</span>' : ""}</div>
+          <div class="sub">
+            ${totN ? `${doneN}/${totN} tasks` : "no tasks"}
+            ${m.ld && m.ld.value != null && d.review && d.review.sleepHours != null ? ` · sleep ${d.review.sleepHours}h` : ""}
+            ${m.ld && m.ld.value != null && d.review && d.review.waterLiters != null ? ` · water ${d.review.waterLiters}L` : ""}
+          </div>
+        </div>
+        <div class="score" style="color:${ringColor(m.dpi)}">
+          ${m.dpi == null ? "—" : m.dpi.toFixed(0) + "%"}
+        </div>
+        <div class="score" style="color:${ringColor(m.dpi)};min-width:28px;text-align:right">
+          ${g.letter}
+        </div>
+        <div class="tier">${tier.name}</div>
+      </div>`;
+            }).join("")
+          : `<div class="empty">No history yet — start tracking your days.</div>`;
+
+        document.getElementById("view").innerHTML = `
+    <div class="panel">
+      <h2>Last 14 Days — DPI</h2>
+      ${chartHTML}
+    </div>
+    <div class="panel">
+      <h2>Logged Days (${keys.length})</h2>
+      ${rowsHTML}
+    </div>
+  `;
+      }
+
+      /* ---------------- settings ---------------- */
+      function renderSettings() {
+        const S = state.settings;
+
+        document.getElementById("view").innerHTML = `
+    <div class="panel">
+      <h2>Profile</h2>
+      <div class="settings-grid">
+        <div class="field">
+          <label>Owner name <span class="muted small">(used in exports)</span></label>
+          <div class="edit" contenteditable="true" data-setting="owner">${esc(S.owner)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Metric Weights</h2>
+      <p class="muted small" style="margin-top:-6px;margin-bottom:14px">
+        Normalised automatically — they don't need to sum to 100.
+        Day 1 uses 30 / 25 / 20 / 25 over TIC / WD / LD / RA regardless of these values.
+      </p>
+      <div class="settings-grid">
+        ${METRIC_ORDER.map((k) => `
+          <div class="field">
+            <label>${METRICS[k].label}</label>
+            <div class="edit" contenteditable="true" data-setting="weights.${k}">${S.weights[k] ?? 0}</div>
+            <div class="muted small" style="margin-top:4px">${METRICS[k].desc}</div>
+          </div>`).join("")}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Targets</h2>
+      <div class="settings-grid">
+        <div class="field">
+          <label>Target sleep (hours)</label>
+          <div class="edit" contenteditable="true" data-setting="targets.sleepHours">${S.targets.sleepHours}</div>
+        </div>
+        <div class="field">
+          <label>Target water (litres)</label>
+          <div class="edit" contenteditable="true" data-setting="targets.waterLiters">${S.targets.waterLiters}</div>
+        </div>
+        <div class="field">
+          <label>Target exercise (min)</label>
+          <div class="edit" contenteditable="true" data-setting="targets.exerciseMin">${S.targets.exerciseMin}</div>
+        </div>
+        <div class="field">
+          <label>Scheduled break (min)</label>
+          <div class="edit" contenteditable="true" data-setting="targets.breakMinutes">${S.targets.breakMinutes}</div>
+        </div>
+        <div class="field">
+          <label>Meal window (± min)</label>
+          <div class="edit" contenteditable="true" data-setting="targets.mealWindowMin">${S.targets.mealWindowMin}</div>
+        </div>
+        <div class="field">
+          <label>Breakfast target</label>
+          <div class="edit" contenteditable="true" data-setting="targets.meals.breakfast">${esc(S.targets.meals.breakfast)}</div>
+        </div>
+        <div class="field">
+          <label>Lunch target</label>
+          <div class="edit" contenteditable="true" data-setting="targets.meals.lunch">${esc(S.targets.meals.lunch)}</div>
+        </div>
+        <div class="field">
+          <label>Dinner target</label>
+          <div class="edit" contenteditable="true" data-setting="targets.meals.dinner">${esc(S.targets.meals.dinner)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Data</h2>
+      <div class="toolbar" style="margin-bottom:10px">
+        <button class="primary" data-act="backup">⬇ Backup all data</button>
+        <button data-act="restore">⬆ Import backup / daily record</button>
+      </div>
+      <p class="muted small">
+        Backup contains every day and all reviews. Restore also accepts a single
+        <b>DailyRecord</b> JSON (per the schema) — it will be imported as one day.
+      </p>
+      <hr>
+      <button class="danger" data-act="clear-all">Erase all data</button>
+    </div>
+  `;
+      }
+
+      /* =====================================================================
+         TASK ACTIONS
+         ===================================================================== */
+      function addRow() {
+        const d = getDay(state.currentDate);
+        const t = {
+          id: uid(),
+          desc: "",
+          dur: 30,
+          timeStarted: "",
+          elapsedSec: 0,
+          runningSince: null,
+          carryover: false,
+          done: false,
+        };
+        d.tasks.push(t);
+        save();
+        render();
+        setTimeout(() => {
+          const cell = document.querySelector(`tr[data-id="${t.id}"] [data-field="desc"]`);
+          if (cell) cell.focus();
+        }, 30);
+      }
+
+      function duplicateTask(id) {
+        const d = getDay(state.currentDate);
+        const i = d.tasks.findIndex((x) => x.id === id);
+        if (i < 0) return;
+        const src = d.tasks[i];
+        const copy = {
+          id: uid(),
+          desc: src.desc,
+          dur: src.dur,
+          timeStarted: "",
+          elapsedSec: 0,
+          runningSince: null,
+          carryover: false,
+          done: false,
+        };
+        d.tasks.splice(i + 1, 0, copy);
+        save();
+        render();
+      }
+
+      function deleteTask(id) {
+        const d = getDay(state.currentDate);
+        const t = d.tasks.find((x) => x.id === id);
+        if (!t) return;
+        if ((t.desc || "").trim() && !confirm(`Delete "${t.desc}"?`)) return;
+        d.tasks = d.tasks.filter((x) => x.id !== id);
+        save();
+        render();
+      }
+
+      function copyYesterday() {
+        const y = shiftDate(state.currentDate, -1);
+        const yd = state.days[y];
+        if (!yd || !(yd.tasks || []).length) {
+          alert("Yesterday has no tasks to copy.");
+          return;
+        }
+        const d = getDay(state.currentDate);
+        if (d.tasks.length && !confirm("Add yesterday's tasks to today?")) return;
+        yd.tasks.forEach((t) => {
+          d.tasks.push({
+            id: uid(),
+            desc: t.desc || "",
+            dur: Number(t.dur) || 0,
+            timeStarted: "",
+            elapsedSec: 0,
+            runningSince: null,
+            carryover: true,
+            done: false,
+          });
+        });
+        save();
+        render();
+      }
+
+      function toggleTimer(id) {
+        const d = getDay(state.currentDate);
+        const t = d.tasks.find((x) => x.id === id);
+        if (!t || t.done) return;
+
+        if (t.runningSince) {
+          t.elapsedSec = (Number(t.elapsedSec) || 0) + (Date.now() - t.runningSince) / 1000;
+          t.runningSince = null;
+        } else {
+          if (!t.timeStarted) t.timeStarted = nowTimeStr();
+          t.runningSince = Date.now();
+        }
+        save();
+        render();
+      }
+
+      function fireConfetti() {
+        const canvas = document.createElement("canvas");
+        Object.assign(canvas.style, { position: "fixed", inset: 0, pointerEvents: "none", zIndex: 9999 });
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext("2d");
+
+        const colors = ["#4f9cf9", "#7c5cff", "#3fb950", "#d29922", "#f85149", "#e6edf3"];
+        const parts = [];
+        const N = 150;
+        const s = Date.now();
+        for (let i = 0; i < N; i++) {
+          let a = Math.random() * Math.PI;
+          let m = Math.random() - 0.5;
+          parts.push({
+            x: innerWidth / 2 + m,
+            y: innerHeight / 2,
+            vx: Math.sin(a * 2) * m * 80,
+            vy: Math.cos(a) * Math.random() * -10 - 15,
+            g: 0.27 + Math.random() * 0.1,
+            size: 10 + Math.random() * 8,
+            color: colors[(Math.random() * colors.length) | 0],
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.05,
+            life: 0,
+            ttl: 300,
+            s: Date.now(),
+          });
+        }
+
+        function frame() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = 0;
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i];
+            p.life++;
+            if (p.y + 10 > canvas.height) continue;
+            p.vy += p.g;
+            p.vx *= 0.95;
+            p.vy *= 0.99;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vx *= 0.99;
+            p.rot += p.vr;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, Math.min(1, (Date.now() - p.s) / 500));
+            ctx.translate(p.x + Math.sin(((Date.now() - p.s) / 1000) * Math.PI + (i ** 8 % 6)) * 35, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(
+              -p.size / 2,
+              -p.size / 2,
+              p.size * (Math.sin(i ** 6 % 40) * 0.5 + 1),
+              p.size * 0.5 * Math.sin(((Date.now() - p.s) / (Math.sin(i ** 6 % 40) * 1000 + 500)) * Math.PI + (i ** 8 % 6)),
+            );
+            ctx.restore();
+            alive++;
+          }
+          ctx.font = `bold italic ${easeOutQuad(clamp((Date.now() - s) / 300, 0, 1)) * 60}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const tw = ctx.measureText("BRAVO").width;
+          const grad = ctx.createLinearGradient(canvas.width / 2 - tw / 2, canvas.height / 2, canvas.width / 2 + tw / 2, canvas.height / 2);
+          grad.addColorStop(0, "#ff7e5f");
+          grad.addColorStop(1, "#feb47b");
+          ctx.fillStyle = grad;
+          ctx.fillText("Nice! Keep going", canvas.width / 2, canvas.height / 2);
+
+          if (alive > 0) requestAnimationFrame(frame);
+          else canvas.remove();
+        }
+        frame();
+      }
+      function easeOutQuad(t) { return t * (2 - t); }
+
+      function markDone(id, checked) {
+        const d = getDay(state.currentDate);
+        const t = d.tasks.find((x) => x.id === id);
+        if (!t) return;
+
+        if (checked) {
+          if (t.runningSince) {
+            t.elapsedSec = (Number(t.elapsedSec) || 0) + (Date.now() - t.runningSince) / 1000;
+            t.runningSince = null;
+          }
+          if (!t.timeStarted) t.timeStarted = nowTimeStr();
+          t.elapsedSec = Math.round(Number(t.elapsedSec) || 0);
+          t.done = true;
+          fireConfetti();
+        } else {
+          t.done = false;
+        }
+        save();
+        render();
+      }
+
+      /* =====================================================================
+         MULTI-SELECT
+         ===================================================================== */
+
+      /* Click semantics:
+       *   plain click            → select only this item
+       *   Ctrl/Cmd + click       → toggle this item's selection
+       *   Shift + click          → select the contiguous range from the
+       *                            last-selected item to this one (incl. both);
+       *                            with Ctrl held, add the range instead of
+       *                            replacing the current selection.
+       */
+      function handleSelectClick(id, e) {
+        const ctrl = e.ctrlKey || e.metaKey;
+        const shift = e.shiftKey;
+        const d = getDay(state.currentDate);
+        const ids = d.tasks.map((t) => t.id);
+        const idx = ids.indexOf(id);
+        if (idx < 0) return;
+
+        if (shift && lastSelectedId && lastSelectedId !== id) {
+          const anchorIdx = ids.indexOf(lastSelectedId);
+          if (anchorIdx >= 0) {
+            const [lo, hi] = anchorIdx < idx ? [anchorIdx, idx] : [idx, anchorIdx];
+            const range = ids.slice(lo, hi + 1);
+            if (ctrl) {
+              range.forEach((x) => {
+                if (!selectedIds.includes(x)) selectedIds.push(x);
+              });
+            } else {
+              selectedIds = range.slice();
+            }
+            lastSelectedId = id;
+            updateSelectionUI();
+            return;
+          }
+        }
+
+        if (ctrl) {
+          const i = selectedIds.indexOf(id);
+          if (i >= 0) selectedIds.splice(i, 1);
+          else selectedIds.push(id);
+          lastSelectedId = id;
+          updateSelectionUI();
+          return;
+        }
+
+        selectedIds = [id];
+        lastSelectedId = id;
+        updateSelectionUI();
+      }
+
+      function updateSelectionUI() {
+        document.querySelectorAll('[data-check="select"]').forEach((cb) => {
+          const isSelected = selectedIds.includes(cb.dataset.id);
+          /* Drive all three so the visual survives no matter which the
+             browser paints from. */
+          cb.checked = isSelected;
+          if (isSelected) cb.setAttribute("checked", "checked");
+          else cb.removeAttribute("checked");
+          cb.classList.toggle("selected", isSelected);
+        });
+        const btn = document.getElementById("deleteSelectedBtn");
+        const cnt = document.getElementById("selCount");
+        if (btn) btn.disabled = selectedIds.length === 0;
+        if (cnt) cnt.textContent = selectedIds.length;
+      }
+
+      function deleteSelected() {
+        if (!selectedIds.length) return;
+        const n = selectedIds.length;
+        if (!confirm("Delete " + n + " selected task" + (n === 1 ? "" : "s") + "?")) return;
+        const d = getDay(state.currentDate);
+        d.tasks = d.tasks.filter((t) => !selectedIds.includes(t.id));
+        selectedIds = [];
+        lastSelectedId = null;
+        save();
+        render();
+      }
+
+      /* =====================================================================
+         DRAG & DROP
+         ===================================================================== */
+      let dragId = null;
+      let selectedIds = [];
+      let lastSelectedId = null;
+
+      function onDragStart(e) {
+        const handle = e.target.closest(".handle");
+        if (!handle) { e.preventDefault(); return; }
+        const row = handle.closest("tr[data-id]");
+        if (!row) return;
+        dragId = row.dataset.id;
+
+        /* If the grabbed row is already part of a multi-selection, keep the
+         * whole selection and fade every selected row. Otherwise the drag is
+         * single-row and becomes the sole selection. */
+        if (selectedIds.includes(dragId) && selectedIds.length > 1) {
+          selectedIds.forEach((sid) => {
+            const r = document.querySelector('tr[data-id="' + sid + '"]');
+            if (r) r.classList.add("dragging");
+          });
+        } else {
+          selectedIds = [dragId];
+          lastSelectedId = dragId;
+          updateSelectionUI();
+          row.classList.add("dragging");
+        }
+
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", dragId);
+        try { e.dataTransfer.setDragImage(row, 20, 20); } catch (_) {}
+      }
+      function onDragOver(e) {
+        const row = e.target.closest("tr[data-id]");
+        if (!row || row.dataset.id === dragId) return;
+        document.querySelectorAll("tr.drop-target").forEach((r) => r.classList.remove("drop-target"));
+        if (selectedIds.includes(row.dataset.id)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        row.classList.add("drop-target");
+      }
+      function onDragLeave(e) {
+        const row = e.target.closest("tr[data-id]");
+        if (row) row.classList.remove("drop-target");
+      }
+      function onDrop(e) {
+        const row = e.target.closest("tr[data-id]");
+        if (!row || row.dataset.id === dragId) return;
+        e.preventDefault();
+
+        const d = getDay(state.currentDate);
+        const dropId = row.dataset.id;
+
+        /* Move the whole selection when the grabbed item belongs to one;
+         * otherwise move only the grabbed row. */
+        const idsToMove = (selectedIds.includes(dragId) && selectedIds.length > 1)
+          ? selectedIds.slice()
+          : [dragId];
+
+        /* Dropping onto one of the items being moved is ambiguous — no-op. */
+        if (idsToMove.includes(dropId)) return;
+
+        const movingTasks = d.tasks.filter((t) => idsToMove.includes(t.id));
+        const remaining   = d.tasks.filter((t) => !idsToMove.includes(t.id));
+        if (!movingTasks.length) return;
+
+        const rect = row.getBoundingClientRect();
+        const below = e.clientY >= rect.top + rect.height / 2;
+
+        const dropIdx = remaining.findIndex((t) => t.id === dropId);
+        if (dropIdx < 0) return;
+        const insertIdx = dropIdx + (below ? 1 : 0);
+
+        d.tasks = [
+          ...remaining.slice(0, insertIdx),
+          ...movingTasks,
+          ...remaining.slice(insertIdx),
+        ];
+
+        save();
+        render();
+      }
+      function onDragEnd() {
+        dragId = null;
+        document.querySelectorAll("tr.dragging, tr.drop-target").forEach((r) => r.classList.remove("dragging", "drop-target"));
+      }
+
+      /* =====================================================================
+         EXPORT / IMPORT
+         ===================================================================== */
+      function toDailyRecord(key) {
+        const d = state.days[key] || { tasks: [], review: {}, startTime: "08:00" };
+        const starts = computeStarts(d);
+        const r = d.review || {};
+        const [y, m, dd] = key.split("-");
+
+        const feeding = MEAL_KEYS.map((mk) => (r.meals || {})[mk])
+          .filter(Boolean)
+          .map((x) => {
+            const mins = parseTimeStr(x);
+            return mins == null ? "" : `${Math.floor(mins / 60)}:${pad2(mins % 60)}`;
+          })
+          .filter(Boolean);
+
+        const timeStr = (mins) => (mins == null ? "" : `${Math.floor(mins / 60)}:${pad2(mins % 60)}`);
+
+        return {
+          date: `${dd}-${m}-${y}`,
+          owner: state.settings.owner || "Unknown",
+          workDiscipline: {
+            todolist: (d.tasks || []).map((t, i) => ({
+              desc: t.desc || "",
+              startTime: timeStr(starts[i]),
+              dur: Number(t.dur) || 0,
+              timeStarted: t.timeStarted ? timeStr(parseTimeStr(t.timeStarted)) : "",
+              timeSpent: Math.round((Number(t.elapsedSec) || 0) / 60),
+              carryover: !!t.carryover,
+              done: !!t.done,
+            })),
+            lifeDiscipline: {
+              water: Number(r.waterLiters) || 0,
+              feeding: feeding,
+              exercise: Number(r.exerciseMin) || 0,
+              sleep: Math.round((Number(r.sleepHours) || 0) * 60),
+              break_time: Number(r.breakMin) || 0,
+              offscreen_break: Number(r.offscreenBreakMin) || 0,
+              break_quality: r.breakLabel || "",
+              accounted_breaks: r.accountedBreaks || "",
+            },
+          },
+        };
+      }
+
+      function download(obj, filename) {
+        const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 800);
+      }
+
+      function backup() {
+        download(
+          {
+            app: "chrono",
+            version: 3,
+            exportedAt: new Date().toISOString(),
+            settings: state.settings,
+            days: state.days,
+          },
+          `chrono-backup-${todayKey()}.json`,
+        );
+      }
+
+      function importDailyRecord(rec) {
+        if (!rec.date || typeof rec.date !== "string") throw new Error('Missing "date"');
+        const p = rec.date.split("-");
+        if (p.length !== 3) throw new Error("Date must be DD-MM-YYYY");
+        const [dd, mm, yyyy] = p;
+        const key = `${yyyy}-${pad2(Number(mm))}-${pad2(Number(dd))}`;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new Error("Could not parse date: " + rec.date);
+
+        const wd = rec.workDiscipline || {};
+        const ld = wd.lifeDiscipline || {};
+
+        const tasks = (wd.todolist || []).map((t) => ({
+          id: uid(),
+          desc: t.desc || "",
+          dur: Number(t.dur) || 0,
+          timeStarted: t.timeStarted ? fmtTimeMin(parseTimeStr(t.timeStarted) ?? 0) : "",
+          elapsedSec: Math.round((Number(t.timeSpent) || 0) * 60),
+          runningSince: null,
+          carryover: !!t.carryover,
+          done: !!t.done,
+        }));
+
+        let startTime = "08:00";
+        if (wd.todolist && wd.todolist[0] && wd.todolist[0].startTime) {
+          const m0 = parseTimeStr(wd.todolist[0].startTime);
+          if (m0 != null) startTime = fmtTimeMin(m0);
+        }
+
+        const meals = {};
+        (ld.feeding || []).forEach((f, i) => {
+          if (MEAL_KEYS[i] && f) meals[MEAL_KEYS[i]] = fmtTimeMin(parseTimeStr(f) ?? 0);
+        });
+
+        state.days[key] = {
+          startTime,
+          tasks,
+          review: {
+            sleepHours: ld.sleep ? +(Number(ld.sleep) / 60).toFixed(2) : null,
+            waterLiters: ld.water != null ? Number(ld.water) : null,
+            exerciseMin: ld.exercise != null ? Number(ld.exercise) : null,
+            breakMin: ld.break_time != null ? Number(ld.break_time) : null,
+            offscreenBreakMin: ld.offscreen_break != null ? Number(ld.offscreen_break) : null,
+            breakLabel: ld.break_quality || "",
+            accountedBreaks: ld.accounted_breaks || "",
+            meals,
+          },
+        };
+        return key;
+      }
+
+      function importBackup(data) {
+        if (!data || !data.days || typeof data.days !== "object") throw new Error("Not a Chrono backup");
+        const merge = confirm(
+          "Import backup.\n\nOK  = MERGE with current data (imported days win)\nCancel = REPLACE everything",
+        );
+        if (merge) {
+          Object.keys(data.days).forEach((k) => { state.days[k] = data.days[k]; });
+          if (data.settings) state.settings = mergeSettings(data.settings);
+        } else {
+          state.days = data.days;
+          state.settings = mergeSettings(data.settings);
+        }
+        normalise(state);
+      }
+
+      function handleFile(file) {
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const data = JSON.parse(r.result);
+            if (data && data.workDiscipline) {
+              const key = importDailyRecord(data);
+              state.currentDate = key;
+              state.tab = "tasks";
+              save();
+              render();
+              alert(`Imported DailyRecord for ${data.date}.`);
+              return;
+            }
+            importBackup(data);
+            save();
+            render();
+            alert("Backup imported.");
+          } catch (err) {
+            alert("Import failed: " + err.message);
+          }
+        };
+        r.readAsText(file);
+      }
+
+      /* =====================================================================
+         CONTENTEDITABLE HANDLING
+         ===================================================================== */
+      document.addEventListener("paste", (e) => {
+        const cell = e.target.closest && e.target.closest("[contenteditable]");
+        if (!cell) return;
+        e.preventDefault();
+        let text = (e.clipboardData || window.clipboardData).getData("text/plain") || "";
+        text = text.replace(/\s*\n\s*/g, " ").trim();
+        document.execCommand("insertText", false, text);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const cell = e.target.closest && e.target.closest("[contenteditable]");
+        if (!cell) return;
+        if (e.key === "Enter") { e.preventDefault(); cell.blur(); }
+        else if (e.key === "Escape") { e.preventDefault(); cell.blur(); }
+      });
+
+      document.addEventListener("blur", (e) => {
+        const cell = e.target.closest && e.target.closest("[contenteditable]");
+        if (!cell) return;
+        commitCell(cell);
+      }, true);
+
+      function commitCell(cell) {
+        let txt = (cell.textContent || "").replace(/\s+/g, " ").trim();
+        const setting = cell.dataset.setting;
+        const review = cell.dataset.review;
+        const field = cell.dataset.field;
+        const id = cell.dataset.id;
+
+        if (setting) return commitSetting(cell, setting, txt);
+        if (review) return commitReview(cell, review, txt);
+        if (field && id) return commitSheetCell(cell, field, id, txt);
+      }
+
+      function commitSetting(cell, path, txt) {
+        const parts = path.split(".");
+        let obj = state.settings;
+        for (let i = 0; i < parts.length - 1; i++) obj = obj[parts[i]];
+        const key = parts[parts.length - 1];
+
+        if (path === "owner") {
+          obj[key] = txt || "Me";
+          cell.textContent = obj[key];
+        } else if (path.includes("meals")) {
+          const mins = parseTimeStr(txt);
+          obj[key] = mins == null ? txt : fmtTimeMin(mins);
+          cell.textContent = obj[key];
+        } else {
+          const n = parseFloat(txt);
+          obj[key] = isNaN(n) ? 0 : n;
+          cell.textContent = obj[key];
+        }
+        save();
+      }
+
+      function commitReview(cell, field, txt) {
+        const d = getDay(state.currentDate);
+
+        if (field.startsWith("meal.")) {
+          const mk = field.split(".")[1];
+          if (!txt) { d.review.meals[mk] = ""; cell.textContent = ""; }
+          else {
+            const mins = parseTimeStr(txt);
+            const out = mins == null ? "" : fmtTimeMin(mins);
+            d.review.meals[mk] = out;
+            cell.textContent = out;
+          }
+        } else if (field === "breakLabel") {
+          const match = BREAK_LABELS.find((v) => v.toLowerCase() === txt.toLowerCase());
+          d.review.breakLabel = match || "";
+          cell.textContent = match || "";
+        } else if (field === "accountedBreaks") {
+          d.review.accountedBreaks = txt;
+          cell.textContent = txt;
+        } else {
+          if (!txt) { d.review[field] = null; cell.textContent = ""; }
+          else {
+            const n = parseFloat(txt);
+            d.review[field] = isNaN(n) ? null : n;
+            cell.textContent = isNaN(n) ? "" : String(n);
+          }
+        }
+        save();
+        render();
+      }
+
+      function commitSheetCell(cell, field, id, txt) {
+        const d = getDay(state.currentDate);
+
+        if (field === "startTime") {
+          const mins = parseTimeStr(txt);
+          if (mins == null) {
+            cell.textContent = d.startTime;
+          } else {
+            d.startTime = fmtTimeMin(mins);
+            cell.textContent = d.startTime;
+            updateStartColumns();
+          }
+          save();
+          return;
+        }
+
+        const t = d.tasks.find((x) => x.id === id);
+        if (!t) return;
+
+        if (field === "desc") {
+          t.desc = txt;
+          cell.textContent = t.desc;
+        } else if (field === "dur") {
+          const n = parseInt(txt, 10);
+          t.dur = isNaN(n) || n < 0 ? 0 : n;
+          cell.textContent = t.dur || "";
+          updateStartColumns();
+        } else if (field === "spent") {
+          const sec = parseSpentSec(txt);
+          t.elapsedSec = sec;
+          cell.textContent = sec ? fmtSpent(sec) : "";
+        }
+        save();
+      }
+
+      function updateStartColumns() {
+        const d = state.days[state.currentDate];
+        if (!d) return;
+        const starts = computeStarts(d);
+        d.tasks.forEach((t, i) => {
+          const cell =
+            document.querySelector(`tr[data-id="${t.id}"] td[data-field="startTime"]`) ||
+            document.querySelectorAll(`tr[data-id="${t.id}"] td`)[2];
+          if (cell && !cell.matches("[contenteditable]")) cell.textContent = fmtTimeMin(starts[i]);
+        });
+        const planned = d.tasks.reduce((s, t) => s + (Number(t.dur) || 0), 0);
+        const plannedEl = document.getElementById("statPlanned");
+        if (plannedEl) plannedEl.textContent = fmtSpent(planned * 60);
+      }
+
+      /* =====================================================================
+         EVENT DELEGATION
+         ===================================================================== */
+      document.addEventListener("click", (e) => {
+        const selCb = e.target.closest && e.target.closest('[data-check="select"]');
+        if (selCb) {
+          const isCtrl = e.ctrlKey || e.metaKey;
+          const isShift = e.shiftKey;
+          if (isCtrl && !isShift) {
+            /* Ctrl+click on the checkbox: behave exactly like a standalone
+               checkbox. Let the browser toggle cb.checked natively — the
+               change handler below syncs selectedIds from that state.
+               Do NOT preventDefault; do NOT run the multi-select logic. */
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          handleSelectClick(selCb.dataset.id, e);
+          return;
+        }
+        const tab = e.target.closest("[data-tab]");
+        if (tab) {
+          state.tab = tab.dataset.tab;
+          save();
+          render();
+          return;
+        }
+
+        const el = e.target.closest("[data-act]");
+        if (!el) return;
+        const act = el.dataset.act;
+        const id = el.dataset.id;
+
+        switch (act) {
+          case "prev-day":
+            state.currentDate = shiftDate(state.currentDate, -1);
+            save(); render();
+            break;
+          case "next-day":
+            state.currentDate = shiftDate(state.currentDate, 1);
+            save(); render();
+            break;
+          case "today":
+            state.currentDate = todayKey();
+            save(); render();
+            break;
+          case "add-row": addRow(); break;
+          case "duplicate": duplicateTask(id); break;
+          case "delete": deleteTask(id); break;
+          case "delete-selected": deleteSelected(); break;
+          case "timer": toggleTimer(id); break;
+          case "copy-yesterday": copyYesterday(); break;
+          case "export-day": {
+            const rec = toDailyRecord(state.currentDate);
+            const [y, m, dd] = state.currentDate.split("-");
+            download(rec, "daily-record-" + dd + "-" + m + "-" + y + ".json");
+            break;
+          }
+          case "import-day":
+            document.getElementById("restoreFile").click();
+            break;
+          case "goto-date":
+            state.currentDate = el.dataset.date;
+            state.tab = "tasks";
+            save(); render();
+            break;
+          case "backup": backup(); break;
+          case "restore":
+            document.getElementById("restoreFile").click();
+            break;
+          case "clear-all":
+            if (confirm("Erase ALL tracked days, tasks and reviews?") && confirm("Absolutely sure? This cannot be undone.")) {
+              state.days = {};
+              state.currentDate = todayKey();
+              state.tab = "tasks";
+              if (window.chronoUndo && window.chronoUndo.clearAllStacks) {
+                window.chronoUndo.clearAllStacks();
+              }
+              save(); render();
+            }
+            break;
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const cb = e.target.closest && e.target.closest("[data-check]");
+        if (cb) {
+          const d = getDay(state.currentDate);
+          const t = d.tasks.find((x) => x.id === cb.dataset.id);
+          if (!t) return;
+          const f = cb.dataset.check;
+          if (f === "select") {
+            /* Sync selection from the checkbox's native state. This is how
+               Ctrl+click is handled: the browser toggles cb.checked
+               natively and we mirror it here. Also covers a focused
+               checkbox toggled via Space / other keyboard activation. */
+            const id = cb.dataset.id;
+            const i = selectedIds.indexOf(id);
+            if (cb.checked && i < 0) selectedIds.push(id);
+            else if (!cb.checked && i >= 0) selectedIds.splice(i, 1);
+            lastSelectedId = id;
+            updateSelectionUI();
+            return;
+          }
+          if (f === "done") { markDone(cb.dataset.id, cb.checked); return; }
+          t.carryover = cb.checked;
+          save();
+          return;
+        }
+      });
+
+      document.getElementById("restoreFile").addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) handleFile(f);
+        e.target.value = "";
+      });
+
+      document.addEventListener("input", (e) => {
+        const cell = e.target.closest && e.target.closest('[data-field="dur"]');
+        if (!cell) return;
+        const d = state.days[state.currentDate];
+        if (!d) return;
+        const t = d.tasks.find((x) => x.id === cell.dataset.id);
+        if (!t) return;
+        const n = parseInt((cell.textContent || "").trim(), 10);
+        t.dur = isNaN(n) || n < 0 ? 0 : n;
+        updateStartColumns();
+        save();
+      });
+
+      /* =====================================================================
+         LIVE TICK
+         ===================================================================== */
+      function tick() {
+        const run = findRunning();
+        const banner = document.getElementById("banner");
+
+        if (run && run.key === state.currentDate) {
+          const sec = liveSec(run.task);
+          const spentCell = document.querySelector(`tr[data-id="${run.task.id}"] .spent-cell`);
+          if (spentCell) spentCell.textContent = fmtSpent(sec);
+          const tracked = state.days[state.currentDate].tasks.reduce((s, t) => s + liveSec(t), 0);
+          const trackedEl = document.getElementById("statTracked");
+          if (trackedEl) trackedEl.textContent = fmtSpent(tracked);
+        }
+
+        if (run) {
+          banner.classList.add("show");
+          banner.querySelector(".banner-desc").textContent = run.task.desc || "Task";
+          banner.querySelector(".banner-time").textContent = fmtSpent(liveSec(run.task));
+        } else {
+          banner.classList.remove("show");
+        }
+      }
+      setInterval(tick, 250);
+
+      /* =====================================================================
+         UNDO / REDO — per-day, sessionStorage-backed
+         ===================================================================== */
+      ;(function installUndoSystem() {
+        const UNDO_PREFIX = "chrono_undo_";
+        const UNDO_LIMIT = 100;
+        const undoState = { key: null, past: [], future: [] };
+
+        const keyFor = (k) => UNDO_PREFIX + k;
+
+        function loadStack(dayKey) {
+          if (undoState.key === dayKey) return;
+          undoState.key = dayKey;
+          try {
+            const raw = sessionStorage.getItem(keyFor(dayKey));
+            if (raw) {
+              const p = JSON.parse(raw);
+              undoState.past = Array.isArray(p.past) ? p.past : [];
+              undoState.future = Array.isArray(p.future) ? p.future : [];
+            } else {
+              undoState.past = [];
+              undoState.future = [];
+            }
+          } catch (e) {
+            undoState.past = [];
+            undoState.future = [];
+          }
+        }
+
+        function persist() {
+          if (!undoState.key) return;
+          try {
+            sessionStorage.setItem(
+              keyFor(undoState.key),
+              JSON.stringify({ past: undoState.past, future: undoState.future }),
+            );
+          } catch (e) {}
+        }
+
+        function snapDay() {
+          const d = state.days[state.currentDate];
+          if (!d) return null;
+          return JSON.stringify({
+            startTime: d.startTime,
+            tasks: d.tasks,
+            review: d.review,
+          });
+        }
+
+        function pushSnapshot(snap, label) {
+          if (snap == null) return false;
+          loadStack(state.currentDate);
+          const last = undoState.past[undoState.past.length - 1];
+          if (last && last.snap === snap) return false;
+          undoState.past.push({ snap, label: label || "edit", at: Date.now() });
+          if (undoState.past.length > UNDO_LIMIT) undoState.past.shift();
+          undoState.future.length = 0;
+          persist();
+          updateButtons();
+          return true;
+        }
+
+        function pushUndo(label) {
+          return pushSnapshot(snapDay(), label);
+        }
+
+        function applySnap(dayKey, snapStr) {
+          const d = getDay(dayKey);
+          const s = JSON.parse(snapStr);
+          d.startTime = s.startTime;
+          d.tasks = s.tasks;
+          d.review = s.review;
+          save();
+        }
+
+        function undo() {
+          loadStack(state.currentDate);
+          if (!undoState.past.length) return;
+          const current = snapDay();
+          const entry = undoState.past.pop();
+          undoState.future.push({ snap: current, label: entry.label, at: Date.now() });
+          applySnap(state.currentDate, entry.snap);
+          persist();
+          render();
+          updateButtons();
+        }
+
+        function redo() {
+          loadStack(state.currentDate);
+          if (!undoState.future.length) return;
+          const current = snapDay();
+          const entry = undoState.future.pop();
+          undoState.past.push({ snap: current, label: entry.label, at: Date.now() });
+          applySnap(state.currentDate, entry.snap);
+          persist();
+          render();
+          updateButtons();
+        }
+
+        function updateButtons() {
+          loadStack(state.currentDate);
+          const u = document.getElementById("undoBtn");
+          const r = document.getElementById("redoBtn");
+          if (u) {
+            u.disabled = undoState.past.length === 0;
+            u.title = u.disabled
+              ? "Nothing to undo"
+              : "Undo: " + (undoState.past[undoState.past.length - 1].label || "edit") + " (" + undoState.past.length + ")";
+          }
+          if (r) {
+            r.disabled = undoState.future.length === 0;
+            r.title = r.disabled
+              ? "Nothing to redo"
+              : "Redo: " + (undoState.future[undoState.future.length - 1].label || "edit");
+          }
+        }
+
+        /* --- Wrap mutating functions --- */
+
+        const wrapBefore = (name, label) => {
+          const orig = window[name];
+          if (typeof orig !== "function") return;
+          window[name] = function () {
+            pushUndo(label);
+            return orig.apply(this, arguments);
+          };
+        };
+
+        wrapBefore("addRow", "add row");
+        wrapBefore("duplicateTask", "duplicate");
+        wrapBefore("deleteTask", "delete");
+        wrapBefore("deleteSelected", "delete selected");
+        wrapBefore("copyYesterday", "copy yesterday");
+        wrapBefore("toggleTimer", "timer");
+
+        /* markDone — snapshot only if the state actually changes. */
+        (function () {
+          const orig = window.markDone;
+          if (typeof orig !== "function") return;
+          window.markDone = function (id, checked) {
+            const d = getDay(state.currentDate);
+            const t = d.tasks.find((x) => x.id === id);
+            if (!t) return;
+            const before = !!t.done;
+            if (before === !!checked) return;
+            pushUndo(checked ? "mark done" : "unmark done");
+            return orig.apply(this, arguments);
+          };
+        })();
+
+        /* commitCell — snapshot only when the day actually changes. */
+        (function () {
+          const orig = window.commitCell;
+          if (typeof orig !== "function") return;
+          window.commitCell = function (cell) {
+            if (cell && cell.dataset && cell.dataset.setting) {
+              return orig.apply(this, arguments);
+            }
+            let label = "edit";
+            if (cell && cell.dataset) {
+              const f = cell.dataset.field;
+              if (f === "desc") label = "edit task";
+              else if (f === "dur") label = "edit duration";
+              else if (f === "spent") label = "edit time spent";
+              else if (f === "startTime") label = "edit day start";
+              else if (cell.dataset.review) label = "edit review";
+            }
+            const before = snapDay();
+            const result = orig.apply(this, arguments);
+            const after = snapDay();
+            if (before !== after) pushSnapshot(before, label);
+            return result;
+          };
+        })();
+
+        /* onDrop — snapshot only when the reorder actually happened. */
+        (function () {
+          const orig = window.onDrop;
+          if (typeof orig !== "function") return;
+          window.onDrop = function (e) {
+            const before = snapDay();
+            const result = orig.apply(this, arguments);
+            const after = snapDay();
+            if (before !== after) pushSnapshot(before, "reorder");
+            return result;
+          };
+        })();
+
+        /* carryover checkbox mutates inline inside the app's own change
+           handler, so we snapshot from a capture-phase listener. */
+        document.addEventListener(
+          "change",
+          (e) => {
+            const t = e.target;
+            if (t && t.matches && t.matches('[data-check="carryover"]')) {
+              pushUndo("carryover");
+            }
+          },
+          true,
+        );
+
+        /* Keep button state in sync with every render. */
+        (function () {
+          const orig = window.render;
+          if (typeof orig !== "function") return;
+          window.render = function () {
+            const r = orig.apply(this, arguments);
+            updateButtons();
+            return r;
+          };
+        })();
+
+        /* Keyboard shortcuts. Ignored while editing a cell or a form field. */
+        document.addEventListener("keydown", (e) => {
+          const meta = e.ctrlKey || e.metaKey;
+          if (!meta) return;
+          if (e.target && e.target.isContentEditable) return;
+          const tag = (e.target && e.target.tagName ? e.target.tagName : "").toLowerCase();
+          if (tag === "input" || tag === "textarea") return;
+          const k = e.key ? e.key.toLowerCase() : "";
+          if (k === "z" && !e.shiftKey) {
+            e.preventDefault();
+            undo();
+          } else if ((k === "z" && e.shiftKey) || k === "y") {
+            e.preventDefault();
+            redo();
+          }
+        });
+
+        /* Toolbar buttons. */
+        const uBtn = document.getElementById("undoBtn");
+        const rBtn = document.getElementById("redoBtn");
+        if (uBtn) uBtn.addEventListener("click", (e) => { e.preventDefault(); undo(); });
+        if (rBtn) rBtn.addEventListener("click", (e) => { e.preventDefault(); redo(); });
+
+        /* Debug handle + clear-all hook. */
+        window.chronoUndo = {
+          undo,
+          redo,
+          pushUndo,
+          state: undoState,
+          clearAllStacks: () => {
+            try {
+              Object.keys(sessionStorage).forEach((k) => {
+                if (k.startsWith(UNDO_PREFIX)) sessionStorage.removeItem(k);
+              });
+            } catch (e) {}
+            undoState.past = [];
+            undoState.future = [];
+            updateButtons();
+          },
+        };
+
+        /* Boot. */
+        loadStack(state.currentDate);
+        updateButtons();
+      })();
+
+      /* Suppress the native context menu on select checkboxes so that
+         Ctrl+click (which is right-click on macOS) cannot be swallowed
+         by a browser menu before the selection toggle is processed. */
+      document.addEventListener("contextmenu", (e) => {
+        const selCb = e.target.closest && e.target.closest('[data-check="select"]');
+        if (selCb) e.preventDefault();
+      });
+
+      /* =====================================================================
+         BOOT
+         ===================================================================== */
+      render();
+      tick();
+    </script>
+
+    <!-- =================================================================
+         TruWork patch
+           · Copy-yesterday modal (all items / carry-over items only)
+           · Clicking an editable cell selects just that row
+         ================================================================= -->
+    <style>
+      /* ---------------- Modal (matches the dark theme) ---------------- */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(5, 9, 14, 0.72);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        z-index: 500;
+      }
+      .modal-overlay.show { display: flex; }
+
+      .modal {
+        width: 100%;
+        max-width: 470px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+        animation: modalIn 0.16s ease-out;
+      }
+      @keyframes modalIn {
+        from { opacity: 0; transform: translateY(8px) scale(0.985); }
+        to   { opacity: 1; transform: none; }
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-2);
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--txt);
+      }
+      .modal-head .sub { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+      .modal-body { padding: 16px 18px 4px; }
+
+      .modal-choice { display: flex; flex-direction: column; gap: 8px; }
+      .modal-choice button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        width: 100%;
+        text-align: left;
+        padding: 11px 14px;
+        border-radius: 10px;
+      }
+      .modal-choice .choice-main {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--txt);
+      }
+      .modal-choice .choice-sub {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .modal-choice button.primary .choice-main { color: #fff; }
+      .modal-choice button.primary .choice-sub  { color: rgba(255, 255, 255, 0.82); }
+
+      .modal-choice .count {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #0f141b;
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+      .modal-choice button.primary .count {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: rgba(255, 255, 255, 0.32);
+        color: #fff;
+      }
+
+      .modal-note {
+        margin: 12px 0 0;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .modal-foot {
+        display: flex;
+        justify-content: flex-end;
+        padding: 12px 18px 16px;
+      }
+    </style>
+
+    <div class="modal-overlay" id="copyModal" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+        <div class="modal-head">
+          <span id="copyModalTitle">Copy yesterday</span>
+          <span class="sub" id="copyModalSub"></span>
+        </div>
+        <div class="modal-body">
+          <div class="modal-choice">
+            <button class="primary" id="copyAllBtn" type="button">
+              <span>
+                <span class="choice-main">Copy all items</span>
+                <span class="choice-sub">Every task from yesterday, including completed ones</span>
+              </span>
+              <span class="count" id="copyAllCount">0</span>
+            </button>
+            <button id="copyCarryBtn" type="button">
+              <span>
+                <span class="choice-main">Copy carry-over items only</span>
+                <span class="choice-sub">Only tasks that were not marked Done</span>
+              </span>
+              <span class="count" id="copyCarryCount">0</span>
+            </button>
+          </div>
+          <p class="modal-note">
+            Copied items are appended to today's list, flagged as carry-over, and left unstarted.
+          </p>
+        </div>
+        <div class="modal-foot">
+          <button id="copyCancelBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    (function () {
+      "use strict";
+
+      /* =================================================================
+         1) Copy-yesterday modal
+         ================================================================= */
+      var modal      = document.getElementById("copyModal");
+      var subEl      = document.getElementById("copyModalSub");
+      var allBtn     = document.getElementById("copyAllBtn");
+      var carryBtn   = document.getElementById("copyCarryBtn");
+      var allCount   = document.getElementById("copyAllCount");
+      var carryCount = document.getElementById("copyCarryCount");
+      var cancelBtn  = document.getElementById("copyCancelBtn");
+
+      var pendingKey = null;
+
+      function closeModal() {
+        modal.classList.remove("show");
+        modal.setAttribute("aria-hidden", "true");
+        pendingKey = null;
+      }
+
+      function openCopyModal() {
+        var yKey = shiftDate(state.currentDate, -1);
+        var yd   = state.days[yKey];
+
+        if (!yd || !(yd.tasks || []).length) {
+          alert("Yesterday has no tasks to copy.");
+          return;
+        }
+
+        var all   = yd.tasks || [];
+        var carry = all.filter(function (t) { return !t.done; });
+
+        pendingKey = yKey;
+        subEl.textContent      = "\u00B7 " + fmtDateShort(yKey);
+        allCount.textContent   = String(all.length);
+        carryCount.textContent = String(carry.length);
+
+        carryBtn.disabled = carry.length === 0;
+        carryBtn.title    = carry.length === 0 ? "Yesterday has no unfinished tasks" : "";
+
+        modal.classList.add("show");
+        modal.setAttribute("aria-hidden", "false");
+
+        setTimeout(function () {
+          (carry.length ? carryBtn : allBtn).focus();
+        }, 30);
+      }
+
+      function applyCopy(onlyCarry) {
+        if (!pendingKey) return;
+
+        var yd = state.days[pendingKey];
+        var src = yd
+          ? (yd.tasks || []).filter(function (t) { return onlyCarry ? !t.done : true; })
+          : [];
+
+        closeModal();
+        if (!src.length) return;
+
+        /* Re-create the undo entry that the original wrapper would have made
+           (we replaced window.copyYesterday, so its wrapper is bypassed). */
+        if (window.chronoUndo && typeof window.chronoUndo.pushUndo === "function") {
+          try { window.chronoUndo.pushUndo("copy yesterday"); } catch (err) {}
+        }
+
+        var d = getDay(state.currentDate);
+        var newIds = [];
+        src.forEach(function (t) {
+          var nid = uid();
+          newIds.push(nid);
+          d.tasks.push({
+            id: nid,
+            desc: t.desc || "",
+            dur: Number(t.dur) || 0,
+            timeStarted: "",
+            elapsedSec: 0,
+            runningSince: null,
+            carryover: true,
+            done: false
+          });
+        });
+
+        /* Select every freshly copied item so any follow-up action
+           (delete selected, drag-reorder, Shift-range) targets exactly
+           the items that were just pasted in. */
+        selectedIds = newIds.slice();
+        lastSelectedId = newIds.length ? newIds[newIds.length - 1] : null;
+
+        save();
+        render();
+      }
+
+      /* Take over the toolbar button's handler. */
+      window.copyYesterday = openCopyModal;
+
+      allBtn.addEventListener("click",   function () { applyCopy(false); });
+      carryBtn.addEventListener("click", function () { applyCopy(true);  });
+      cancelBtn.addEventListener("click", function () { closeModal(); });
+
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modal.classList.contains("show")) {
+          e.preventDefault();
+          closeModal();
+        }
+      });
+
+      /* =================================================================
+         2) Clicking an editable cell selects only that row
+         ================================================================= */
+      function selectOnlyRow(id) {
+        if (!id) return;
+        if (selectedIds.length === 1 && selectedIds[0] === id) return;
+        selectedIds = [id];
+        lastSelectedId = id;
+        if (typeof updateSelectionUI === "function") updateSelectionUI();
+      }
+
+      function cellIdFrom(node) {
+        if (!node || !node.closest) return null;
+        var cell = node.closest("td[contenteditable][data-id]");
+        return cell ? cell.dataset.id : null;
+      }
+
+      /* mousedown: fire before focus so the checkbox state is already right
+         when the caret lands in the cell. */
+      document.addEventListener("mousedown", function (e) {
+        selectOnlyRow(cellIdFrom(e.target));
+      }, true);
+
+      /* focusin: covers keyboard navigation into a cell (Tab, etc.). */
+      document.addEventListener("focusin", function (e) {
+        selectOnlyRow(cellIdFrom(e.target));
+      }, true);
+    })();
+    </script>
+  </body>
+</html>
